@@ -14,6 +14,9 @@ dependencies:
   crc:
     specifier: ^4.3.2
     version: 4.3.2
+  dotenv:
+    specifier: ^16.4.5
+    version: 16.4.5
   koa:
     specifier: ^2.15.0
     version: 2.15.0
@@ -387,6 +390,11 @@ packages:
     dependencies:
       asap: 2.0.6
       wrappy: 1.0.2
+    dev: false
+
+  /dotenv@16.4.5:
+    resolution: {integrity: sha512-ZmdL2rui+eB2YwhsWzjInR8LldtZHGDoQ1ugH85ppHKwpUHL7j7rN0Ti9NCnGiQbhaZ11FpR+7ao1dNsmduNUg==}
+    engines: {node: '>=12'}
     dev: false
 
   /ee-first@1.1.1:

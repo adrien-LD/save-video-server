@@ -1,5 +1,4 @@
 const crypto = require("crypto");
-const fs = require("fs");
 
 const calculateStringSha256 = (secretKey, message) => {
 	const hmac = crypto.createHmac("sha256", secretKey);
@@ -33,10 +32,20 @@ const encodedData = (data) =>
 
 const getFileType = (fileType) => fileType?.split("/").pop();
 
+const getRandomUser = (accountStr) => {
+	const array = JSON.parse(accountStr);
+  const randomIndex = Math.floor(Math.random() * array.length);
+  return array[randomIndex];
+}
+
+const sleep = (time) => new Promise((res) => setTimeout(res, time));
+
 module.exports = {
 	encodedData,
 	getFileType,
 	calculateStringSha256,
 	hexEncodedHash,
-	calculateFileMD5
+	calculateFileMD5,
+	getRandomUser,
+	sleep
 };

@@ -19,7 +19,7 @@ const sliceFileIntoChunks = (filePath) => {
 	while (end < fileSize) {
 		end = Math.min(start + chunkSize, fileSize);
 		const chunk = fileBuffer.slice(start, end);
-		const crc = crc32Sync(chunk).toString(16);
+		const crc = crc32Sync(chunk).toString(16).padStart(8, '0');;
 		chunks.push({
 			start,
 			end,
@@ -32,5 +32,5 @@ const sliceFileIntoChunks = (filePath) => {
 };
 
 module.exports = {
-	sliceFileIntoChunks,
+	sliceFileIntoChunks
 };
