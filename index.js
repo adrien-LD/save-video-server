@@ -2,8 +2,8 @@ const Koa = require("koa");
 const Router = require("@koa/router");
 const { config } = require("dotenv");
 const { koaBody } = require("koa-body");
-const uploadBaidu = require("./src/baidu/upload-baidu");
 const uploadTiktok = require("./src/tiktok/upload-tiktok");
+const logger = require("./src/utils/logger");
 const app = new Koa();
 const router = new Router();
 
@@ -25,7 +25,6 @@ router.post("/save-video", async (ctx, next) => {
 			data: res,
 		};
 	} catch (e) {
-		console.log("error", e, e.message);
 		ctx.response.body = {
 			code: -1,
 			message: e.message,
@@ -39,6 +38,11 @@ app
 			multipart: true,
 		})
 	)
+	.use(async (ctx, next) => {
+		logger.info("request:" + JSON.stringify(ctx?.request?.files?.file || ''));
+		await next();
+		logger.info("response:" + JSON.stringify(ctx?.response?.body|| ''));
+	})
 	.use(router.routes())
 	.use(router.allowedMethods());
 
