@@ -1,11 +1,13 @@
 const axios = require("axios");
 
-axios.defaults.retry = 5;
-axios.defaults.retryDelay = 1000;
-axios.defaults.maxConcurrentRequests = 4;
+const axiosInstance = axios.create({
+	retry: 5,
+	retryDelay: 1000,
+	maxConcurrentRequests: 4,
+});
 
 // 添加响应拦截器
-axios.interceptors.response.use(
+axiosInstance.interceptors.response.use(
 	(response) => response,
 	(error) => {
 		const { response } = error;
@@ -16,7 +18,7 @@ axios.interceptors.response.use(
 			// 延迟一段时间后重新发起请求
 			return new Promise((resolve) =>
 				setTimeout(
-					() => resolve(axios({ ...config, retry })),
+					() => resolve(axiosInstance({ ...config, retry })),
 					config.retryDelay
 				)
 			);
@@ -130,7 +132,7 @@ const genterateUploadData = (data) => {
 			InnerUploadAddress: { UploadNodes },
 		},
 	} = data;
-	const uploadNode = UploadNodes[1];
+	const uploadNode = UploadNodes[1] || UploadNodes[0];
 	const storeInfo = uploadNode?.StoreInfos?.[0];
 	const bucketUrl = storeInfo.StoreUri;
 	const signature = storeInfo.Auth;
@@ -142,7 +144,7 @@ const genterateUploadUrl = (uploadDomain, bucketUrl) =>
 	`https://${uploadDomain}/upload/v1/${bucketUrl}`;
 
 const getToken = async (cookie) => {
-	const { data = {} } = await axios(getTokenUrl, {
+	const { data = {} } = await axiosInstance(getTokenUrl, {
 		headers: {
 			cookie,
 			"X-Creative-Csrf-Token": "2Ap7Bx32-46utAtPoLtRGisSqMebCpaIEbWw",
@@ -179,7 +181,7 @@ const getUploadInfo = async ({
 		params,
 		amzHeaders
 	);
-	const res = await axios.get(getUploadInfoUrl, {
+	const res = await axiosInstance.get(getUploadInfoUrl, {
 		headers: {
 			authorization,
 			...amzHeaders,
@@ -191,7 +193,7 @@ const getUploadInfo = async ({
 
 const getUploadId = async ({ url, signature, userId }) => {
 	console.log("url, signature, userId", url, signature, userId);
-	const res = await axios(url, {
+	const res = await axiosInstance(url, {
 		method: "POST",
 		headers: {
 			Authorization: signature,
@@ -210,7 +212,7 @@ const batchUploadVideo = async ({ url, signature, uploadId, file, userId }) => {
 	if (chunks?.length <= 0) return;
 	const res = await Promise.all(
 		chunks.map((v, index) =>
-			axios.post(
+			axiosInstance.post(
 				url,
 				new Blob([v.chunkData], { type: "application/octet-stream" }),
 				{
@@ -232,12 +234,12 @@ const batchUploadVideo = async ({ url, signature, uploadId, file, userId }) => {
 	);
 	const uploadFail = res.find((v) => v.data.code !== 2000);
 	if (!!uploadFail) {
-		throw new Error("上传失败");
+		throw new Error("分片上传失败");
 	}
 	const crc32Text = chunks
 		.map((v, index) => `${index + 1}:${v.crc32}`)
 		.join(",");
-	const finishData = await axios.post(url, crc32Text, {
+	const finishData = await axiosInstance.post(url, crc32Text, {
 		headers: {
 			"content-type": "text/plain;charset=UTF-8",
 			Authorization: signature,
@@ -249,7 +251,6 @@ const batchUploadVideo = async ({ url, signature, uploadId, file, userId }) => {
 			uploadid: uploadId,
 		},
 	});
-	console.log("finishData", finishData.data);
 	if (finishData?.data?.code !== 2000) {
 		throw new Error("上传失败");
 	}
@@ -276,6 +277,9 @@ module.exports = async (file) => {
 		AccessKeyId,
 		SecretAccessKey,
 	});
+	if(res?.Result?.InnerUploadAddress?.UploadNodes?.length <=0) {
+		throw new Error('获取上传地址失败');
+	}
 	const { bucketUrl, uploadDomain, signature } = genterateUploadData(res);
 	const uploadUrl = genterateUploadUrl(uploadDomain, bucketUrl);
 	const uploadRes = await getUploadId({ url: uploadUrl, signature, userId });
