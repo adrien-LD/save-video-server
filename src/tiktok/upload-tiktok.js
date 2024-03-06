@@ -1,4 +1,13 @@
 const axios = require("axios");
+const {
+	calculateStringSha256,
+	hexEncodedHash,
+	encodedData,
+	getRandomUser,
+} = require("../utils/helper");
+const { sliceFileIntoChunks } = require("./helper");
+const { Blob } = require("buffer");
+const logger = require("../utils/logger");
 
 const axiosInstance = axios.create({
 	retry: 5,
@@ -10,6 +19,7 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
 	(response) => response,
 	(error) => {
+		logger.info('interceptors.error' + JSON.stringify(error))
 		const { response } = error;
 		const { config } = response;
 		// 检查是否需要重试
@@ -28,15 +38,7 @@ axiosInstance.interceptors.response.use(
 	}
 );
 
-const {
-	calculateStringSha256,
-	hexEncodedHash,
-	encodedData,
-	getRandomUser,
-	sleep,
-} = require("../utils/helper");
-const { sliceFileIntoChunks } = require("./helper");
-const { Blob } = require("buffer");
+
 
 const getTokenUrl =
 	"https://ads.tiktok.com/creative_tool_server/cc/image/token/";
@@ -192,7 +194,6 @@ const getUploadInfo = async ({
 };
 
 const getUploadId = async ({ url, signature, userId }) => {
-	console.log("url, signature, userId", url, signature, userId);
 	const res = await axiosInstance(url, {
 		method: "POST",
 		headers: {
