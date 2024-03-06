@@ -126,7 +126,7 @@ const generateAuthorization = (
 	].join(", ");
 };
 
-const genterateUploadData = (data) => {
+const generateUploadData = (data) => {
 	const {
 		Result: {
 			InnerUploadAddress: { UploadNodes },
@@ -140,7 +140,7 @@ const genterateUploadData = (data) => {
 	return { bucketUrl, signature, uploadDomain };
 };
 
-const genterateUploadUrl = (uploadDomain, bucketUrl) =>
+const generateUploadUrl = (uploadDomain, bucketUrl) =>
 	`https://${uploadDomain}/upload/v1/${bucketUrl}`;
 
 const getToken = async (cookie) => {
@@ -234,6 +234,7 @@ const batchUploadVideo = async ({ url, signature, uploadId, file, userId }) => {
 	);
 	const uploadFail = res.find((v) => v.data.code !== 2000);
 	if (!!uploadFail) {
+		logger.error('上传失败==' + JSON.stringify({ res }))
 		throw new Error("分片上传失败");
 	}
 	const crc32Text = chunks
@@ -252,23 +253,26 @@ const batchUploadVideo = async ({ url, signature, uploadId, file, userId }) => {
 		},
 	});
 	if (finishData?.data?.code !== 2000) {
+		logger.error('上传失败==' + JSON.stringify({ finishData }))
 		throw new Error("上传失败");
 	}
 };
 
-const genterateUrl = (bucketUrl) => {
+const generateUrl = (bucketUrl) => {
 	return tiktokCdnUrl + bucketUrl;
 };
 
 module.exports = async (file) => {
 	const accountList = process.env.SAVE_TIKTOK_ACCOUNT_LIST;
 	if (accountList.length <= 0) {
+		logger.error('获取存储账号信息失败==' + JSON.stringify({ accountList }))
 		throw new Error("获取存储账号信息失败");
 	}
 	const { userId, cookie } = getRandomUser(accountList);
 	const fileSize = file.size;
 	const { SessionToken, AccessKeyId, SecretAccessKey } = await getToken(cookie);
 	if (!(SessionToken && AccessKeyId && SecretAccessKey)) {
+		logger.error('获取上传Token失败==' + JSON.stringify({ SessionToken, AccessKeyId, SecretAccessKey }))
 		throw new Error("获取上传Token失败");
 	}
 	const res = await getUploadInfo({
@@ -278,15 +282,18 @@ module.exports = async (file) => {
 		SecretAccessKey,
 	});
 	if(res?.Result?.InnerUploadAddress?.UploadNodes?.length <=0) {
+		logger.error('获取上传地址失败==' + JSON.stringify(res))
 		throw new Error('获取上传地址失败');
 	}
-	const { bucketUrl, uploadDomain, signature } = genterateUploadData(res);
-	const uploadUrl = genterateUploadUrl(uploadDomain, bucketUrl);
+	const { bucketUrl, uploadDomain, signature } = generateUploadData(res);
+	const uploadUrl = generateUploadUrl(uploadDomain, bucketUrl);
 	const uploadRes = await getUploadId({ url: uploadUrl, signature, userId });
 	const uploadId = uploadRes?.data?.uploadid;
+
 	if (!uploadId) {
+		logger.error('获取上传Id失败==' + JSON.stringify(uploadRes))
 		throw new Error("获取上传Id失败");
 	}
 	await batchUploadVideo({ uploadId, file, url: uploadUrl, signature, userId });
-	return genterateUrl(bucketUrl);
+	return generateUrl(bucketUrl);
 };
