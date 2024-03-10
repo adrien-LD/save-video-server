@@ -25,6 +25,7 @@ router.post("/save-video", async (ctx, next) => {
 			data: res,
 		};
 	} catch (e) {
+		logger.error('request error:'+ JSON.stringify(e));
 		ctx.response.body = {
 			code: -1,
 			message: e.message,

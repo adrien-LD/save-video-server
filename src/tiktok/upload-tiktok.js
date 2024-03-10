@@ -11,8 +11,8 @@ const logger = require("../utils/logger");
 
 const axiosInstance = axios.create({
 	retry: 5,
-	retryDelay: 1000,
-	maxConcurrentRequests: 4,
+	retryDelay: 3000,
+	maxConcurrentRequests: 10,
 });
 
 // 添加响应拦截器
