@@ -10,9 +10,9 @@ const { Blob } = require("buffer");
 const logger = require("../utils/logger");
 
 const axiosInstance = axios.create({
-	retry: 5,
-	retryDelay: 3000,
-	maxConcurrentRequests: 10,
+	retry: 3,
+	retryDelay: 50,
+	maxConcurrentRequests: 20,
 });
 
 // 添加响应拦截器
