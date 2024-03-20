@@ -9,22 +9,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
-      - name: Install Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: "18.x"
-
-      - name: Install PNPM
-        uses: pnpm/action-setup@v2
-        with:
-          version: ^8.0
-
-      - name: Install Deps
-        run: pnpm install --no-frozen-lockfile
-
-      - name: Install Deps
-        run: pnpm install --no-frozen-lockfile
+      - name: Deploy to Server
+        uses: easingthemes/ssh-deploy@main
+      - name: Set Environment Variables
+        run: |
+          echo "SAVE_TIKTOK_ACCOUNT_LIST=${{ secrets.SAVE_TIKTOK_ACCOUNT_LIST }}" >> .env
+          echo "SAVE_BAIDU_ACCOUNT_LIST=${{ secrets.SAVE_TIKTOK_ACCOUNT_LIST }}" >> .env
+          echo "LOCAL_IP=${{ secrets.LOCAL_IP }}" >> .env
 
       - name: Deploy to Server
         uses: easingthemes/ssh-deploy@main
@@ -37,7 +28,6 @@ jobs:
           SCRIPT_BEFORE: |
             whoami
             ls -al
-            find /home/video-save-server/ -mindepth 1 -not -name '.env' -exec rm -rf {} +
           SCRIPT_AFTER: |
-            cd /home/nexClip-server
+            cd /home/video-save-server
             chmod +x deploy.sh && ./deploy.sh
