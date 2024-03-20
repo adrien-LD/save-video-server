@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v3
       - name: Set Environment Variables
         run: |
           echo "SAVE_TIKTOK_ACCOUNT_LIST=${{ secrets.SAVE_TIKTOK_ACCOUNT_LIST }}" >> .env
