@@ -9,8 +9,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to Server
-        uses: easingthemes/ssh-deploy@main
       - name: Set Environment Variables
         run: |
           echo "SAVE_TIKTOK_ACCOUNT_LIST=${{ secrets.SAVE_TIKTOK_ACCOUNT_LIST }}" >> .env
