@@ -40,6 +40,17 @@ const getRandomUser = (accountStr) => {
 
 const sleep = (time) => new Promise((res) => setTimeout(res, time));
 
+const extractIPv4 = (ip) => {
+  const ipv4Regex = /\b(?:\d{1,3}\.){3}\d{1,3}\b/;
+  const match = ip.match(ipv4Regex);
+  return match ? match[0] : null;
+};
+
+const checkIpIsLocal = (clientIp) => {
+	const clientIpV4 = extractIPv4(clientIp);
+	return clientIpV4 === process.env.LOCAL_IP;
+}
+
 module.exports = {
 	encodedData,
 	getFileType,
@@ -47,5 +58,6 @@ module.exports = {
 	hexEncodedHash,
 	calculateFileMD5,
 	getRandomUser,
-	sleep
+	sleep,
+	checkIpIsLocal
 };

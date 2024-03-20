@@ -1,0 +1,43 @@
+name: Deploy Test Env
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18.x"
+
+      - name: Install PNPM
+        uses: pnpm/action-setup@v2
+        with:
+          version: ^8.0
+
+      - name: Install Deps
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Install Deps
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Deploy to Server
+        uses: easingthemes/ssh-deploy@main
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          REMOTE_HOST: 154.221.31.31
+          REMOTE_USER: root
+          TARGET: /home/video-save-server
+          EXCLUDE: ".git, node_modules, .github, .vscode"
+          SCRIPT_BEFORE: |
+            whoami
+            ls -al
+            find /home/video-save-server/ -mindepth 1 -not -name '.env' -exec rm -rf {} +
+          SCRIPT_AFTER: |
+            cd /home/nexClip-server
+            chmod +x deploy.sh && ./deploy.sh

@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nex-clip-video-save-server
+    restart: on-failure
+    ports:
+      - 8888:8888
+    env_file:
+      - .env
+    networks:
+      - internal
+    tty: true
+    stdin_open: true
+networks:
+  internal:
+    name: internal
+    driver: bridge
