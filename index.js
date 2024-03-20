@@ -10,6 +10,10 @@ const router = new Router();
 
 config();
 
+router.get("/test", async (ctx) => {
+	ctx.response.body = "hello koa";
+});
+
 router.post("/save-video", async (ctx, next) => {
 	try {
 		const clientIp = ctx.request.ip;
