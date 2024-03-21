@@ -4,6 +4,7 @@ const {
 	hexEncodedHash,
 	encodedData,
 	getRandomUser,
+	getFileMediaType,
 } = require("../utils/helper");
 const { sliceFileIntoChunks } = require("./helper");
 const { Blob } = require("buffer");
@@ -156,6 +157,7 @@ const getToken = async (cookie) => {
 };
 
 const getUploadInfo = async ({
+	fileType,
 	fileSize,
 	SessionToken,
 	AccessKeyId,
@@ -165,7 +167,7 @@ const getUploadInfo = async ({
 	const params = {
 		Action: "ApplyUploadInner",
 		FileSize: fileSize,
-		FileType: "video",
+		FileType: fileType,
 		IsInner: "1",
 		SpaceName: "ad_site",
 		Version: "2020-11-19",
@@ -276,6 +278,7 @@ module.exports = async (file) => {
 		throw new Error("获取上传Token失败");
 	}
 	const res = await getUploadInfo({
+		fileType: getFileMediaType(file?.mimetype),
 		fileSize,
 		SessionToken,
 		AccessKeyId,

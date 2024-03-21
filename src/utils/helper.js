@@ -32,6 +32,8 @@ const encodedData = (data) =>
 
 const getFileType = (fileType) => fileType?.split("/").pop();
 
+const getFileMediaType = (fileType) => fileType?.split("/").shift();
+
 const getRandomUser = (accountStr) => {
 	const array = JSON.parse(accountStr);
   const randomIndex = Math.floor(Math.random() * array.length);
@@ -59,5 +61,6 @@ module.exports = {
 	calculateFileMD5,
 	getRandomUser,
 	sleep,
-	checkIpIsLocal
+	checkIpIsLocal,
+	getFileMediaType
 };
