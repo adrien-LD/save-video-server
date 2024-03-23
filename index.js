@@ -17,7 +17,7 @@ router.get("/test", async (ctx) => {
 router.post("/save-video", async (ctx, next) => {
 	try {
 		const clientIp = ctx.request.ip;
-		if (!checkIpIsLocal(clientIp)) {
+		if (!checkIpIsLocal(clientIp) && !Boolean(process.env.SKIP_CHECK_IP)) {
 			logger.info("check ip error:" + clientIp);
 			ctx.response.body = {
 				code: -1,
@@ -25,15 +25,16 @@ router.post("/save-video", async (ctx, next) => {
 			};
 			return;
 		}
+		const type = ctx.request?.body?.type;
 		let file = ctx.request.files.file;
 		file = Array.isArray(file) ? file[0] : file;
-		if (!file) {
+		if (!file || !type) {
 			return (ctx.response.body = {
 				code: -1,
 				message: "未获取到文件信息，请检查是否上传文件",
 			});
 		}
-		const res = await uploadTiktok(file);
+		const res = await uploadTiktok(file, type);
 		ctx.response.body = {
 			code: 0,
 			data: res,

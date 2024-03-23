@@ -264,7 +264,7 @@ const generateUrl = (bucketUrl) => {
 	return tiktokCdnUrl + bucketUrl;
 };
 
-module.exports = async (file) => {
+module.exports = async (file, type) => {
 	const accountList = process.env.SAVE_TIKTOK_ACCOUNT_LIST;
 	if (accountList.length <= 0) {
 		logger.error('获取存储账号信息失败==' + JSON.stringify({ accountList }))
@@ -276,9 +276,10 @@ module.exports = async (file) => {
 	if (!(SessionToken && AccessKeyId && SecretAccessKey)) {
 		logger.error('获取上传Token失败==' + JSON.stringify({ SessionToken, AccessKeyId, SecretAccessKey }))
 		throw new Error("获取上传Token失败");
+
 	}
 	const res = await getUploadInfo({
-		fileType: getFileMediaType(file?.mimetype),
+		fileType: type,
 		fileSize,
 		SessionToken,
 		AccessKeyId,
