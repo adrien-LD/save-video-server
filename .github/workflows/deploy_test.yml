@@ -15,6 +15,7 @@ jobs:
           echo "SAVE_TIKTOK_ACCOUNT_LIST=${{ secrets.SAVE_TIKTOK_ACCOUNT_LIST }}" >> .env
           echo "SAVE_BAIDU_ACCOUNT_LIST=${{ secrets.SAVE_TIKTOK_ACCOUNT_LIST }}" >> .env
           echo "LOCAL_IP=${{ secrets.LOCAL_IP }}" >> .env
+          echo "SKIP_CHECK_IP=${{ secrets.SKIP_CHECK_IP }}" >> .env
 
       - name: Deploy to Server
         uses: easingthemes/ssh-deploy@main
